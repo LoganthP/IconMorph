@@ -492,3 +492,15 @@ section[id] {
   .hero-shell * {animation:none!important;transition:none!important}
   .hero-preview-frame:hover {transform:none}
 }
+
+/* Keep the copy on a quiet surface when the studio stacks below it. */
+@media (max-width:1023px) {
+  .hero-shell {
+    background:radial-gradient(ellipse 85% 34% at 60% 74%,var(--mist),transparent),
+               linear-gradient(var(--canvas) 46%,var(--accent-soft) 82%,var(--canvas));
+  }
+  .hero-orb-one,.hero-orb-two {top:58%;opacity:.6}
+  .hero-shell p,.hero-shell .text-ink-2 {color:var(--ink)}
+  .hero-shell .hero-title-accent {background-image:linear-gradient(110deg,var(--accent),color-mix(in oklab,var(--ink) 65%,#a687ff),var(--accent))}
+}
+@media (forced-colors:active) { .hero-title-accent {color:CanvasText} }

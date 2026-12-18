@@ -1,0 +1,9 @@
+diff --git a/landing/src/components/DownloadAndFaq.tsx b/landing/src/components/DownloadAndFaq.tsx
+--- a/landing/src/components/DownloadAndFaq.tsx
++++ b/landing/src/components/DownloadAndFaq.tsx
+@@
+-export function DownloadSection({ detectedOs }: { detectedOs: OsKind }) {
++export function DownloadSection({ detectedOs, version }: { detectedOs: OsKind; version: string }) {
+@@
+-                {SITE_CONFIG.version}
++                {version}

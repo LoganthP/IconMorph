@@ -1,8 +1,7 @@
-import { Download, ShieldCheck, Sparkles } from "lucide-react";
+import { Download, ShieldCheck, Sparkles, ArrowUpRight, Github, WandSparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DownloadSection, FaqSection, Footer } from "./components/DownloadAndFaq";
 import { HeroPreview } from "./components/HeroPreview";
-import { GitHubIcon } from "./components/Logo";
 import { NAV_LINKS, Navbar } from "./components/Navbar";
 import { FeaturesSection, HowItWorksSection, ThemesSection } from "./components/ShowcaseSections";
 import { detectOs, OS_META, SITE_CONFIG } from "./config";
@@ -10,17 +9,44 @@ import {
   applyThemeToDom, readStoredChameleon, readStoredTheme, saveChameleon, saveTheme, type ThemeId,
 } from "./themes";
 
+type ReleaseInfo = { tag: string; publishedAt: string };
+
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>(() => readStoredTheme());
   const [chameleon, setChameleon] = useState<string>(() => readStoredChameleon());
   const [activeSection, setActiveSection] = useState<string>("");
   const [showTop, setShowTop] = useState(false);
+  const [release, setRelease] = useState<ReleaseInfo>({ tag: SITE_CONFIG.version, publishedAt: "" });
   const detectedOs = detectOs();
   const osLabel = OS_META[detectedOs].label;
 
   useEffect(() => {
     applyThemeToDom(theme, chameleon);
   }, [theme, chameleon]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("https://api.github.com/repos/LoganthP/IconMorph/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Release lookup failed: ${response.status}`);
+        return response.json() as Promise<{ tag_name?: string; published_at?: string }>;
+      })
+      .then((data) => {
+        if (data.tag_name) {
+          setRelease({
+            tag: data.tag_name,
+            publishedAt: data.published_at ?? "",
+          });
+        }
+      })
+      .catch(() => {
+        // Keep the last verified fallback version if GitHub's API is unavailable.
+      });
+    return () => controller.abort();
+  }, []);
 
   const handleTheme = (t: ThemeId) => {
     setTheme(t);
@@ -32,14 +58,11 @@ export default function App() {
     saveChameleon(id);
   };
 
-  // Active nav highlight + scroll reveal + back-to-top
   useEffect(() => {
     const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter((el): el is HTMLElement => !!el);
     const navObserver = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActiveSection(e.target.id);
-        }
+        for (const e of entries) if (e.isIntersecting) setActiveSection(e.target.id);
       },
       { rootMargin: "-25% 0px -60% 0px" },
     );
@@ -82,63 +105,81 @@ export default function App() {
       <Navbar theme={theme} onTheme={handleTheme} activeSection={activeSection} />
 
       <main id="main">
-        {/* Hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:pb-24">
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-[12px] font-semibold text-ink-2">
-              <Sparkles className="size-3.5 text-cham" aria-hidden="true" />
-              <span>{SITE_CONFIG.version} · Windows, macOS &amp; Linux</span>
-            </div>
+        <section className="hero-shell relative isolate overflow-hidden px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16">
+          <div className="hero-orb hero-orb-one" aria-hidden="true" />
+          <div className="hero-orb hero-orb-two" aria-hidden="true" />
+          <div className="hero-grain" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-8">
+            <div className="relative z-10 lg:col-span-6">
+              <div className="hero-release-pill">
+                <span className="hero-live-dot" />
+                <span>{release.tag} · Windows, macOS &amp; Linux</span>
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </div>
 
-            <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl lg:text-[54px] lg:leading-[1.06]">
-              Little icons.{" "}
-              <span className="text-cham">Infinite personalities.</span>
-            </h1>
+              <p className="eyebrow mt-8">Your desktop, with a little more personality</p>
+              <h1 className="hero-title mt-4 font-display text-5xl font-semibold tracking-[-0.055em] sm:text-6xl lg:text-[68px] lg:leading-[0.99]">
+                Make every
+                <br />
+                folder feel
+                <br />
+                <span className="hero-title-accent">like yours.</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-[16px] leading-[1.8] text-ink-2 sm:text-[17px]">
+                Morph ordinary folders and shortcuts into characters, pixel friends, custom artwork and GIF moments.
+                Beautiful icons, applied natively to your desktop.
+              </p>
 
-            <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-2 sm:text-[17px]">
-              Turn real folders and app shortcuts into characters, pixel friends, GIF frames, and your own images. Icons are written through your OS&apos;s native mechanism—close IconMorph completely and they stay.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <div className="cta-ring">
-                <a
-                  href="#download"
-                  className="inline-flex h-12 items-center gap-2 rounded-[14px] bg-cham px-5 text-[14.5px] font-semibold text-cham-ink transition hover:brightness-[1.05]"
-                >
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a href="#download" className="hero-primary-cta">
                   <Download className="size-4" aria-hidden="true" />
-                  Download for {osLabel}
+                  Get IconMorph
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+                <a href={SITE_CONFIG.repoUrl} target="_blank" rel="noopener noreferrer" className="hero-secondary-cta">
+                  <Github className="size-4" aria-hidden="true" />
+                  Explore on GitHub
                 </a>
               </div>
 
-              <a
-                href={SITE_CONFIG.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 items-center gap-2 rounded-2xl border border-line bg-paper px-5 text-[14.5px] font-semibold text-ink clay transition hover:-translate-y-0.5 hover:bg-paper-2"
-              >
-                <GitHubIcon className="size-4" />
-                View on GitHub
-              </a>
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[12px] font-medium text-ink-2">
+                <span className="inline-flex items-center gap-2"><ShieldCheck className="size-4 text-success" /> Reversible changes</span>
+                <span className="inline-flex items-center gap-2"><WandSparkles className="size-4 text-cham" /> Six creative modes</span>
+                <span className="inline-flex items-center gap-2"><Sparkles className="size-4 text-cham" /> Open source · MIT</span>
+              </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-ink-2">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="size-4 text-success" aria-hidden="true" />
-                Automatic backups &amp; 1-click restore
-              </span>
-              <span className="font-mono text-[11.5px] text-ink-3">0 background processes · MIT open source</span>
+            <div className="relative z-10 lg:col-span-6">
+              <div className="hero-preview-frame">
+                <div className="hero-preview-glow" aria-hidden="true" />
+                <div className="hero-preview-caption">
+                  <span className="hero-preview-dot" />
+                  <span>ICONMORPH STUDIO</span>
+                  <span className="ml-auto">LIVE PREVIEW</span>
+                </div>
+                <HeroPreview />
+                <div className="hero-float-chip hero-float-chip-top">
+                  <span className="hero-chip-icon">✦</span>
+                  <span><b>One click.</b><small>Native desktop icon</small></span>
+                </div>
+                <div className="hero-float-chip hero-float-chip-bottom">
+                  <span className="hero-chip-emoji">🧸</span>
+                  <span><b>Your style, your rules</b><small>Restore whenever you want</small></span>
+                </div>
+              </div>
             </div>
           </div>
-
-          <div className="lg:col-span-6">
-            <HeroPreview />
+          <div className="hero-bottom-note relative mx-auto mt-14 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-5">
+            <span>DESIGNED FOR THE DETAILS</span>
+            <span>WINDOWS <i /> macOS <i /> LINUX</span>
+            <span>NO BACKGROUND SERVICE FOR STATIC ICONS</span>
           </div>
         </section>
 
         <FeaturesSection />
         <HowItWorksSection />
         <ThemesSection theme={theme} onTheme={handleTheme} chameleon={chameleon} onChameleon={handleChameleon} />
-        <DownloadSection detectedOs={detectedOs} />
+        <DownloadSection detectedOs={detectedOs} version={release.tag} />
         <FaqSection />
       </main>
 

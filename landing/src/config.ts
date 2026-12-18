@@ -1,6 +1,6 @@
 // Single source of truth for external URLs, version, and OS detection.
 export const SITE_CONFIG = {
-  version: "v0.2.1",
+  version: "v0.2.2",
   repoUrl: "https://github.com/LoganthP/IconMorph",
   releasesUrl: "https://github.com/LoganthP/IconMorph/releases/latest",
   licenseUrl: "https://github.com/LoganthP/IconMorph/blob/main/LICENSE",
@@ -21,9 +21,9 @@ export function detectOs(): OsKind {
 export const OS_META: Record<OsKind, { label: string; installers: string; mechanism: string; note: string }> = {
   windows: {
     label: "Windows",
-    installers: ".msi / -setup.exe (x64 & ARM64)",
+    installers: "EXE (x64 & ARM64) · MSI (x64)",
     mechanism: "desktop.ini via Shell API · .lnk (IShellLinkW) · .url",
-    note: "Windows 10 / 11 · WebView2 bootstrapped automatically if missing.",
+    note: "Windows 10 / 11 · Offline WebView2 included · Unsigned installers.",
   },
   macos: {
     label: "macOS",

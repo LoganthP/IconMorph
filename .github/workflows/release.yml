@@ -35,26 +35,63 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Derive release tag from the bundled version
+        id: version
+        shell: bash
+        run: |
+          tag=v$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then exit 1; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       # Public macOS builds use ad-hoc signing without an Apple certificate.
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && '-' || '' }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: IconMorph ${{ github.ref_name }}
+          tagName: ${{ steps.version.outputs.tag }}
+          releaseName: IconMorph ${{ steps.version.outputs.tag }}
+          releaseCommitish: ${{ github.sha }}
           releaseBody: See CHANGELOG.md. Installers are unsigned unless noted; see README → Installing.
           releaseDraft: true
           args: ${{ matrix.args }}
+
+      - name: Verify installed Windows app opens and responds
+        if: matrix.name == 'windows-x64'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = @(Get-ChildItem -Path . -Recurse -Filter '*-setup.exe' | Where-Object FullName -Match 'bundle[\\/]nsis[\\/]')
+          if ($setup.Count -ne 1) { throw "Expected one NSIS installer, found $($setup.Count)" }
+          $result = Start-Process $setup[0].FullName -ArgumentList '/S' -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Installer returned $($result.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA 'IconMorph\IconMorph.exe'
+          $app = Start-Process -FilePath $exe -WorkingDirectory $env:TEMP -PassThru
+          try {
+            for ($i = 0; $i -lt 45; $i++) {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw "Early exit $($app.ExitCode)" }
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+            }
+            Start-Sleep -Seconds 8
+            $app.Refresh()
+            if ($app.HasExited -or !$app.MainWindowHandle -or !$app.Responding) { throw 'No responsive application window' }
+            Write-Host "Verified installed window $($app.MainWindowTitle)"
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
 
   checksums:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: SHA-256 checksums for every release asset
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
-          mkdir assets && cd assets
-          gh release download "${GITHUB_REF_NAME}" --repo "$GITHUB_REPOSITORY"
+          tag=v$(node -p "require('./src-tauri/tauri.conf.json').version")
+          mkdir -p release-assets && cd release-assets
+          gh release download "$tag" --skip-existing -x SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"
           sha256sum * > SHA256SUMS.txt
-          gh release upload "${GITHUB_REF_NAME}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$tag" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

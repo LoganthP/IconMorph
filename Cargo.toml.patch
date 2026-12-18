@@ -1,0 +1,6 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@
+-rust-version = "1.89"
++rust-version = "1.92"

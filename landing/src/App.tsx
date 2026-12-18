@@ -1,6 +1,7 @@
-import { Download, ShieldCheck, Sparkles, ArrowUpRight, Github, WandSparkles } from "lucide-react";
+import { Download, ShieldCheck, Sparkles, ArrowUpRight, WandSparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DownloadSection, FaqSection, Footer } from "./components/DownloadAndFaq";
+import { GitHubIcon } from "./components/Logo";
 import { HeroPreview } from "./components/HeroPreview";
 import { NAV_LINKS, Navbar } from "./components/Navbar";
 import { FeaturesSection, HowItWorksSection, ThemesSection } from "./components/ShowcaseSections";
@@ -111,13 +112,13 @@ export default function App() {
           <div className="hero-grain" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-8">
             <div className="relative z-10 lg:col-span-6">
-              <div className="hero-release-pill">
+              <a href={SITE_CONFIG.releasesUrl} className="hero-release-pill">
                 <span className="hero-live-dot" />
                 <span>{release.tag} · Windows, macOS &amp; Linux</span>
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </div>
+              </a>
 
-              <p className="eyebrow mt-8">Your desktop, with a little more personality</p>
+              <p className="eyebrow mt-8">Folder &amp; shortcut designer</p>
               <h1 className="hero-title mt-4 font-display text-5xl font-semibold tracking-[-0.055em] sm:text-6xl lg:text-[68px] lg:leading-[0.99]">
                 Make every
                 <br />
@@ -126,18 +127,17 @@ export default function App() {
                 <span className="hero-title-accent">like yours.</span>
               </h1>
               <p className="mt-6 max-w-xl text-[16px] leading-[1.8] text-ink-2 sm:text-[17px]">
-                Morph ordinary folders and shortcuts into characters, pixel friends, custom artwork and GIF moments.
-                Beautiful icons, applied natively to your desktop.
+                Give folders and shortcuts a face with pixel art, a favorite photo, or a frame from a GIF. Static icons stay put when you close IconMorph.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a href="#download" className="hero-primary-cta">
                   <Download className="size-4" aria-hidden="true" />
-                  Get IconMorph
+                  Download for {osLabel}
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </a>
                 <a href={SITE_CONFIG.repoUrl} target="_blank" rel="noopener noreferrer" className="hero-secondary-cta">
-                  <Github className="size-4" aria-hidden="true" />
+                  <GitHubIcon className="size-4" aria-hidden="true" />
                   Explore on GitHub
                 </a>
               </div>
@@ -160,11 +160,11 @@ export default function App() {
                 <HeroPreview />
                 <div className="hero-float-chip hero-float-chip-top">
                   <span className="hero-chip-icon">✦</span>
-                  <span><b>One click.</b><small>Native desktop icon</small></span>
+                  <span><b>Apply</b><small>Native desktop icon</small></span>
                 </div>
                 <div className="hero-float-chip hero-float-chip-bottom">
                   <span className="hero-chip-emoji">🧸</span>
-                  <span><b>Your style, your rules</b><small>Restore whenever you want</small></span>
+                  <span><b>Time Capsule</b><small>Restore whenever you want</small></span>
                 </div>
               </div>
             </div>
@@ -179,7 +179,7 @@ export default function App() {
         <FeaturesSection />
         <HowItWorksSection />
         <ThemesSection theme={theme} onTheme={handleTheme} chameleon={chameleon} onChameleon={handleChameleon} />
-        <DownloadSection detectedOs={detectedOs} version={release.tag} />
+        <DownloadSection detectedOs={detectedOs} />
         <FaqSection />
       </main>
 

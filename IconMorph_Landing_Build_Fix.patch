@@ -1,0 +1,24 @@
+diff --git a/landing/src/App.tsx b/landing/src/App.tsx
+--- a/landing/src/App.tsx
++++ b/landing/src/App.tsx
+@@
+-import { detectOs, OS_META, SITE_CONFIG } from "./config";
++import { detectOs, SITE_CONFIG } from "./config";
+@@
+-  const osLabel = OS_META[detectedOs].label;
+
+diff --git a/landing/src/components/DownloadAndFaq.tsx b/landing/src/components/DownloadAndFaq.tsx
+--- a/landing/src/components/DownloadAndFaq.tsx
++++ b/landing/src/components/DownloadAndFaq.tsx
+@@
+-export function DownloadSection({ detectedOs }: { detectedOs: OsKind }) {
++export function DownloadSection({
++  detectedOs,
++  version,
++}: {
++  detectedOs: OsKind;
++  version: string;
++}) {
+@@
+-                {SITE_CONFIG.version}
++                {version}

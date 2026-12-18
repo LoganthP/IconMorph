@@ -92,6 +92,7 @@ jobs:
         run: |
           tag=v$(node -p "require('./src-tauri/tauri.conf.json').version")
           mkdir -p release-assets && cd release-assets
-          gh release download "$tag" --skip-existing -x SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY"
+          rm -f SHA256SUMS.txt
           sha256sum * > SHA256SUMS.txt
           gh release upload "$tag" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

@@ -26,7 +26,17 @@ const FAQS = [
   },
 ];
 
-export function DownloadSection({ detectedOs }: { detectedOs: OsKind }) {
+const choices: Record<OsKind, [string, string][]> = {
+  windows: [["_x64-setup.exe", "x64 EXE"], ["_arm64-setup.exe", "ARM64 EXE"], ["_x64_en-US.msi", "x64 MSI"]],
+  macos: [["_aarch64.dmg", "Apple Silicon"], ["_x64.dmg", "Intel"]],
+  linux: [["_amd64.AppImage", "x64 AppImage"], ["_aarch64.AppImage", "ARM64 AppImage"], ["_amd64.deb", "x64 DEB"], ["_arm64.deb", "ARM64 DEB"]],
+};
+
+export function DownloadSection({ detectedOs, version = SITE_CONFIG.version, assets = [] }: {
+  detectedOs: OsKind;
+  version?: string;
+  assets?: { name: string; browser_download_url: string }[];
+}) {
   const [copied, setCopied] = useState(false);
 
   const copyBuildCmd = async () => {
@@ -62,14 +72,14 @@ export function DownloadSection({ detectedOs }: { detectedOs: OsKind }) {
             <div className="flex items-center gap-2.5">
               <p className="eyebrow">Download</p>
               <span className="rounded-full bg-cham-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cham">
-                {SITE_CONFIG.version}
+                {version}
               </span>
             </div>
             <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
               Get IconMorph for your desktop.
             </h2>
             <p className="mt-2 text-[15px] text-ink-2">
-              Packaged installers include everything needed—no Node.js, Rust, or developer tools required.
+              On Windows, choose x64 for most Intel and AMD PCs, or ARM64 for Snapdragon. Check Settings → System → About → System type if unsure.
             </p>
           </div>
         </div>
@@ -99,6 +109,19 @@ export function DownloadSection({ detectedOs }: { detectedOs: OsKind }) {
                   <p className="mt-2 text-[12px] text-ink-3">{meta.note}</p>
                 </div>
 
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {choices[os].map(([suffix, label]) => {
+                    const asset = assets.find(item => item.name.endsWith(suffix));
+                    if (!asset) return null;
+                    return (
+                      <a key={suffix} href={asset.browser_download_url}
+                        aria-label={meta.label + " " + label}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-cham px-3 py-2 text-sm font-semibold text-cham-ink hover:brightness-110">
+                        <Download className="size-4" aria-hidden="true" />{label}
+                      </a>
+                    );
+                  })}
+                </div>
                 <a
                   href={SITE_CONFIG.releasesUrl}
                   target="_blank"
@@ -110,7 +133,7 @@ export function DownloadSection({ detectedOs }: { detectedOs: OsKind }) {
                   }`}
                 >
                   <Download className="size-4" aria-hidden="true" />
-                  Download for {meta.label}
+                  All files &amp; checksums
                 </a>
               </div>
             );
@@ -212,7 +235,7 @@ export function Footer({ showTop }: { showTop: boolean }) {
             <Wordmark className="text-[17px]" />
           </a>
           <p className="mt-1.5 text-[12.5px] text-ink-2">
-            Made by {SITE_CONFIG.author} · MIT Licensed · {SITE_CONFIG.version}
+            Made by {SITE_CONFIG.author} · MIT Licensed
           </p>
         </div>
 

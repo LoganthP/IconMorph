@@ -27,6 +27,16 @@
 <img src="https://img.shields.io/badge/Linux-KDE%20%C2%B7%20GNOME%20%C2%B7%20XFCE-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux"/>
 <img src="https://img.shields.io/badge/License-MIT-E8A68C?style=for-the-badge" alt="MIT License"/>
 
+<br/>
+
+<a href="https://github.com/LoganthP/IconMorph/releases/latest"><img src="https://img.shields.io/github/v/release/LoganthP/IconMorph?style=flat-square&color=E8A68C&label=latest" alt="Latest release"/></a>
+<a href="https://github.com/LoganthP/IconMorph/releases"><img src="https://img.shields.io/github/downloads/LoganthP/IconMorph/total?style=flat-square&color=B7C9B2" alt="Downloads"/></a>
+<a href="https://github.com/LoganthP/IconMorph/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/LoganthP/IconMorph/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"/></a>
+<a href="https://github.com/LoganthP/IconMorph/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/LoganthP/IconMorph/pages.yml?branch=main&style=flat-square&label=landing%20page" alt="Landing page deploy"/></a>
+<img src="https://img.shields.io/badge/targets-6%20(x64%20%2B%20ARM64)-E3C1D6?style=flat-square" alt="6 release targets"/>
+<img src="https://img.shields.io/github/stars/LoganthP/IconMorph?style=flat-square&color=E8A68C" alt="Stars"/>
+<img src="https://img.shields.io/github/last-commit/LoganthP/IconMorph?style=flat-square&color=B7C9B2" alt="Last commit"/>
+
 <br/><br/>
 
 [**🌐 Landing Page**](https://loganthp.github.io/IconMorph) &nbsp;·&nbsp;
@@ -34,7 +44,13 @@
 [**⚡ Quick Start**](#-quick-start) &nbsp;·&nbsp;
 [**✨ Features**](#-features) &nbsp;·&nbsp;
 [**🏗️ Architecture**](#️-architecture) &nbsp;·&nbsp;
-[**🛠️ Troubleshooting**](#️-troubleshooting)
+[**🛠️ Troubleshooting**](#️-troubleshooting) &nbsp;·&nbsp;
+[**📚 Docs**](#-documentation)
+
+<br/>
+
+<a href="https://loganthp.github.io/IconMorph"><img src="https://img.shields.io/badge/Visit%20the%20landing%20page-E8A68C?style=for-the-badge&logo=githubpages&logoColor=white" alt="Visit the landing page"/></a>
+<a href="https://github.com/LoganthP/IconMorph/releases/latest"><img src="https://img.shields.io/badge/Download%20v0.2.2-293B32?style=for-the-badge&logo=github&logoColor=white" alt="Download the latest release"/></a>
 
 </div>
 
@@ -42,10 +58,26 @@
 
 ## 🎨 About
 
+<img src="public/icon.png" align="right" width="128" alt="iconmorph app icon"/>
+
 **iconmorph** turns real folders and shortcuts into characters, pixel friends, GIF frames and your own images. The icon is written through the operating system's own custom-icon mechanism, so **you can close iconmorph completely and the icon stays**. Nothing runs in the background for static icons.
+
+> [!NOTE]
+> **Latest release: [v0.2.2](https://github.com/LoganthP/IconMorph/releases/latest)**, with installers for Windows,
+> macOS and Linux on x64 and ARM64. Builds are **unsigned**. The Linux KDE and `.desktop` paths are fully verified;
+> the Windows and macOS adapters are built and tested in CI but not yet run on real hardware by the maintainers.
+> See [what works where](#-status-what-works-where).
+
+<br clear="right"/>
 
 <div align="center">
   <img src="docs/screenshots/studio.png" alt="iconmorph Studio" width="92%"/>
+</div>
+
+<br/>
+
+<div align="center">
+  <img src="assets/morphs.svg" alt="The six morphs: Character, Image, Decorate, Shape, GIF frame, Original folder" width="100%"/>
 </div>
 
 <br/>
@@ -334,7 +366,7 @@ IconMorph/
 
 ## 📦 Install
 
-Download an installer from [**Releases**](../../releases). Packaged builds need no Node.js, Rust or developer tools.
+Download an installer from [**Releases**](https://github.com/LoganthP/IconMorph/releases/latest) or the [**landing page**](https://loganthp.github.io/IconMorph). Packaged builds need no Node.js, Rust or developer tools.
 
 | OS | Installer | First launch |
 | :--- | :--- | :--- |
@@ -342,7 +374,46 @@ Download an installer from [**Releases**](../../releases). Packaged builds need 
 | 🍎 **macOS** | `.dmg` (Apple Silicon and Intel) | Unsigned builds need **right-click → Open** the first time |
 | 🐧 **Linux** | `.AppImage`, `.deb` or `.rpm` (x64 and ARM64) | GIO desktops need the `gio` tool (`libglib2.0-bin` / `glib2`), which most distributions ship |
 
-Verify downloads against `SHA256SUMS.txt` from the release.
+### Which file do I need? <sub>(v0.2.2)</sub>
+
+| You have | Download |
+| :--- | :--- |
+| Windows, Intel / AMD | `IconMorph_0.2.2_x64-setup.exe` |
+| Windows on ARM | `IconMorph_0.2.2_arm64-setup.exe` |
+| Mac with Apple Silicon (M1–M4) | `IconMorph_0.2.2_aarch64.dmg` |
+| Mac with Intel | `IconMorph_0.2.2_x64.dmg` |
+| Linux x64 | `IconMorph_0.2.2_amd64.AppImage` · `IconMorph_0.2.2_amd64.deb` · `IconMorph-0.2.2-1.x86_64.rpm` |
+| Linux ARM64 | `IconMorph_0.2.2_aarch64.AppImage` · `IconMorph_0.2.2_arm64.deb` · `IconMorph-0.2.2-1.aarch64.rpm` |
+
+Open **Show all assets** on the release page for every format.
+
+### Verify the download
+
+Compare the hash with the matching line in the release's `SHA256SUMS.txt` before installing:
+
+```powershell
+# Windows (PowerShell)
+Get-FileHash .\IconMorph_0.2.2_x64-setup.exe -Algorithm SHA256
+```
+
+```bash
+# macOS
+shasum -a 256 IconMorph_0.2.2_aarch64.dmg
+# Linux
+sha256sum IconMorph_0.2.2_amd64.AppImage
+```
+
+```mermaid
+flowchart LR
+    R[📦 Releases or landing page] --> D[Download the file for your OS and CPU]
+    D --> V{SHA-256 matches SHA256SUMS.txt?}
+    V -- no --> X[❌ Don't run it, download again]
+    V -- yes --> O{Your OS}
+    O -- Windows --> W[SmartScreen: More info → Run anyway]
+    O -- macOS --> M[Right-click → Open the first time]
+    O -- Linux --> L["AppImage: chmod +x and run<br/>.deb / .rpm: install with your package manager"]
+    W & M & L --> A[🎨 Open iconmorph and morph your first folder]
+```
 
 > **Prefer building it yourself?** Jump to [Quick Start](#-quick-start).
 
@@ -532,6 +603,24 @@ Measured numbers for a release build are in [benchmarks/README.md](benchmarks/RE
 
 The app itself never stays running. The one exception is opt-in: if you turn on **Animate on the desktop** for a GIF design (Windows), the separate **iconmorph Live** helper runs while something is animating. It shows a notification-area icon (Pause / Open / Stop), never changes files, and quits by itself when nothing is left to animate. **Start with Windows** is off unless you tick it.
 
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Off
+    Off --> Running: Apply a GIF design with "Animate on the desktop"
+    Running --> Paused: Tray → Pause / screen locked
+    Paused --> Running: unpaused / unlocked
+    Running --> Hidden: icon covered by a window
+    Hidden --> Running: Win+D / window moved
+    Running --> Off: Tray → Stop
+    Running --> Off: Restore, reapply a still design or Time Capsule → Original
+    Running --> Off: nothing left to animate (exits by itself)
+    note right of Running
+        Click-through, desktop layer only,
+        never changes files
+    end note
+```
+
 ### 📂 Where your data lives
 
 | OS | Data folder |
@@ -610,6 +699,23 @@ Animation works on Windows only, for items on the desktop itself (not inside Exp
 
 Full list in [ROADMAP.md](ROADMAP.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
+## 📚 Documentation
+
+| Topic | Where |
+| :--- | :--- |
+| Landing page and downloads | [loganthp.github.io/IconMorph](https://loganthp.github.io/IconMorph) · [Releases](https://github.com/LoganthP/IconMorph/releases) |
+| Architecture, engine and IPC | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Platform mechanisms and limits | [docs/PLATFORMS.md](docs/PLATFORMS.md) |
+| Automated tests and the manual checklist | [docs/TESTING.md](docs/TESTING.md) |
+| Memory and CPU measurements | [benchmarks/README.md](benchmarks/README.md) |
+| Building installers | [INSTALLER-SETUP.md](INSTALLER-SETUP.md) |
+| Landing page development | [landing/README.md](landing/README.md) |
+| Roadmap and release notes | [ROADMAP.md](ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md) |
+| Security, contributing and conduct | [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+| Third-party licences | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) |
+
+<img src="assets/divider.svg" width="100%" alt=""/>
+
 ## 🤝 Contributing
 
 Issues and pull requests are welcome. Good first areas: platform adapters, icon collections, translations and editor tools.
@@ -631,6 +737,16 @@ Code is released under the [MIT License](LICENSE). See [THIRD_PARTY_LICENSES.md]
 <div align="center">
 
 <img src="assets/divider.svg" width="100%" alt=""/>
+
+<img src="public/mark.svg" width="56" alt="iconmorph mark"/>
+
+**iconmorph.** · Little icons. Infinite personalities.
+
+Made by [Loganth P](https://github.com/LoganthP)
+
+<a href="https://loganthp.github.io/IconMorph"><img src="https://img.shields.io/badge/Website-iconmorph-E8A68C?style=for-the-badge&logo=githubpages&logoColor=white" alt="Website"/></a>
+<a href="https://github.com/LoganthP"><img src="https://img.shields.io/badge/GitHub-LoganthP-181717?style=for-the-badge&logo=github" alt="GitHub"/></a>
+<a href="https://www.linkedin.com/in/loganth-p-158667280/"><img src="https://img.shields.io/badge/LinkedIn-Loganth%20P-0A66C2?style=for-the-badge&logo=linkedin" alt="LinkedIn"/></a>
 
 <sub>If iconmorph gave your desktop some personality, a ⭐ on the repo is much appreciated.</sub>
 

@@ -116,12 +116,13 @@ $base = Replace-Exactly $base `
   'html, body, #root { height: 100%; }' `
   ("html { min-height: 100%; scroll-behavior: smooth; }" + "`n" + "body, #root { min-height: 100%; }") `
   "allow a naturally scrolling marketing page"
+$base = Replace-Exactly $base 'url("./assets/fonts/' 'url("../../src/assets/fonts/' "rebase bundled font URLs for landing stylesheet" 3
 $base = Replace-Exactly $base '  overflow: hidden;' '  overflow-x: hidden;' "allow vertical page scrolling"
 $base = Replace-Exactly $base '  user-select: none;' '  user-select: auto;' "restore normal website text selection"
 Set-Content -Path $baseCssPath -Value $base -NoNewline -Encoding utf8
 
 $main = Get-Content -Raw $mainPath
-$main = Replace-Exactly $main 'import "./index.css";' ("import "./base.css";" + "`n" + 'import "./index.css";') "load Tailwind theme foundation before landing effects"
+$main = Replace-Exactly $main 'import "./index.css";' ('import "./base.css";' + "`n" + 'import "./index.css";') "load Tailwind theme foundation before landing effects"
 Set-Content -Path $mainPath -Value $main -NoNewline -Encoding utf8
 
 # 5) Make the landing build a required CI check on PRs and pushes.

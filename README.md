@@ -744,10 +744,6 @@ Code is released under the [MIT License](LICENSE). See [THIRD_PARTY_LICENSES.md]
 
 Made by [Loganth P](https://github.com/LoganthP)
 
-<a href="https://loganthp.github.io/IconMorph"><img src="https://img.shields.io/badge/Website-iconmorph-E8A68C?style=for-the-badge&logo=githubpages&logoColor=white" alt="Website"/></a>
-<a href="https://github.com/LoganthP"><img src="https://img.shields.io/badge/GitHub-LoganthP-181717?style=for-the-badge&logo=github" alt="GitHub"/></a>
-<a href="https://www.linkedin.com/in/loganth-p-158667280/"><img src="https://img.shields.io/badge/LinkedIn-Loganth%20P-0A66C2?style=for-the-badge&logo=linkedin" alt="LinkedIn"/></a>
-
 <sub>If iconmorph gave your desktop some personality, a ⭐ on the repo is much appreciated.</sub>
 
 </div>

@@ -10,14 +10,15 @@ import {
   applyThemeToDom, readStoredChameleon, readStoredTheme, saveChameleon, saveTheme, type ThemeId,
 } from "./themes";
 
-type ReleaseInfo = { tag: string; publishedAt: string };
+type Asset = { name: string; browser_download_url: string };
+type ReleaseInfo = { tag: string; assets: Asset[] };
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeId>(() => readStoredTheme());
   const [chameleon, setChameleon] = useState<string>(() => readStoredChameleon());
   const [activeSection, setActiveSection] = useState<string>("");
   const [showTop, setShowTop] = useState(false);
-  const [release, setRelease] = useState<ReleaseInfo>({ tag: SITE_CONFIG.version, publishedAt: "" });
+  const [release, setRelease] = useState<ReleaseInfo>({ tag: SITE_CONFIG.version, assets: [] });
   const detectedOs = detectOs();
   const osLabel = OS_META[detectedOs].label;
 
@@ -33,13 +34,13 @@ export default function App() {
     })
       .then((response) => {
         if (!response.ok) throw new Error(`Release lookup failed: ${response.status}`);
-        return response.json() as Promise<{ tag_name?: string; published_at?: string }>;
+        return response.json() as Promise<{ tag_name?: string; assets?: Asset[] }>;
       })
       .then((data) => {
         if (data.tag_name) {
           setRelease({
             tag: data.tag_name,
-            publishedAt: data.published_at ?? "",
+            assets: (data.assets ?? []).filter(a => a.browser_download_url.startsWith(SITE_CONFIG.repoUrl + "/releases/download/")),
           });
         }
       })
@@ -179,7 +180,7 @@ export default function App() {
         <FeaturesSection />
         <HowItWorksSection />
         <ThemesSection theme={theme} onTheme={handleTheme} chameleon={chameleon} onChameleon={handleChameleon} />
-        <DownloadSection detectedOs={detectedOs} />
+        <DownloadSection detectedOs={detectedOs} version={release.tag} assets={release.assets} />
         <FaqSection />
       </main>
 
